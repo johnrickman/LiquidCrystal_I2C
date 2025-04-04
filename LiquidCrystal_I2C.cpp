@@ -129,10 +129,22 @@ void LiquidCrystal_I2C::begin(uint8_t cols, uint8_t lines, uint8_t dotsize) {
 }
 
 /********** high level commands, for the user! */
-void LiquidCrystal_I2C::clear(){
-	command(LCD_CLEARDISPLAY);// clear display, set cursor position to zero
-	delayMicroseconds(2000);  // this command takes a long time!
-  if (_oled) setCursor(0,0);
+//added feature to clear particular rows (EITHER SINGLE OR MULTIPLE)
+void LiquidCrystal_I2C::clear(std::initializer_list<uint8_t> rows) {
+    if (rows.size() == 0) {  
+        // No arguments, clear entire display
+        command(LCD_CLEARDISPLAY);
+        delayMicroseconds(2000);
+if (_oled) setCursor(0,0);
+    } else {
+        // Clear only specified rows
+        for (uint8_t row : rows) {
+            setCursor(0, row);
+            for (uint8_t i = 0; i < _cols; i++) {
+                write(' ');  // Overwrite with spaces
+            }
+        }
+    }
 }
 
 void LiquidCrystal_I2C::home(){
